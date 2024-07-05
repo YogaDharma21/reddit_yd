@@ -32,5 +32,32 @@ export async function updateUsername(prevState: any, formData: FormData) {
         };
       }
     }
+    throw error;
+  }
+}
+
+export async function createCommunity(prevState: any, formData: FormData) {
+  const { getUser } = getKindeServerSession();
+  const user = await getUser();
+  if (!user) redirect("/api/auth/login");
+  try {
+    const name = formData.get("name") as string;
+    const data = await prisma.subreddit.create({
+      data: {
+        name: name,
+        userId: user.id,
+      },
+    });
+    return redirect("/");
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        return {
+          message: "this name is already used",
+          status: "error",
+        };
+      }
+    }
+    throw error;
   }
 }
